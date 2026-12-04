@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load blog_tags %}
+
+{% block title %}{{ article.title }} — Журнал «Код и Слово»{% endblock %}
+
+{% block content %}
+<!-- Хлебные крошки -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'capp:index' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'capp:article_list' %}">Статьи</a></li>
+        <li class="breadcrumb-item active">{{ article.title|truncatechars:40 }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-8">
+        <article class="card border-0 shadow-sm p-4 mb-4">
+            <h1 class="mb-3">{{ article.title }}</h1>
+            <div class="d-flex flex-wrap gap-3 text-muted small mb-3 pb-3 border-bottom">
+                <span><i class="bi bi-person-circle"></i> <strong>{{ article.author.name }}</strong></span>
+                <span><i class="bi bi-calendar3"></i> {{ article.published_at|date:"d.m.Y H:i" }}</span>
+                <span><i class="bi bi-stopwatch"></i> {{ article.content|reading_time }}</span>
+            </div>
+
+            <div class="mb-3">
+                {% for tag in article.tags.all %}
+                    <a href="{% url 'capp:article_list' %}?tag={{ tag.pk }}" class="badge bg-primary text-decoration-none me-1">
+                        #{{ tag.name }}
+                    </a>
+                {% endfor %}
+            </div>
+
+            <div class="fs-5 lh-base">
+                {{ article.content|linebreaks }}
+            </div>
+        </article>
+
+        <!-- Секция комментариев -->
+        <section class="card border-0 shadow-sm p-4 mb-4">
+            <h4 class="mb-3">
+                <i class="bi bi-chat-dots"></i> Комментарии ({{ article.comments.count }})
+            </h4>
+
+            {% for comment in article.comments.all %}
+                <div class="border rounded p-3 mb-3 bg-light">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong><i class="bi bi-person"></i> {{ comment.author_name }}</strong>
+                        <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                    <p class="mb-0">{{ comment.text }}</p>
+                </div>
+            {% empty %}
+                <p class="text-muted">Комментариев пока нет. Станьте первым!</p>
+            {% endfor %}
+
+            <hr class="my-4">
+
+            <!-- POST-форма добавления комментария -->
+            <h5 class="mb-3">Оставить комментарий</h5>
+            <form method="post" action="{% url 'capp:comment_create' %}">
+                {% csrf_token %}
+                <input type="hidden" name="article_id" value="{{ article.pk }}">
+                <div class="mb-3">
+                    <label for="id_author_name" class="form-label">Ваше имя</label>
+                    <input type="text" class="form-control" id="id_author_name" name="author_name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="id_text" class="form-label">Текст комментария</label>
+                    <textarea class="form-control" id="id_text" name="text" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send"></i> Отправить
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <!-- Боковая панель -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Об авторе</h5>
+            </div>
+            <div class="card-body">
+                <h5>{{ article.author.name }}</h5>
+                <p class="text-muted small">{{ article.author.email }}</p>
+                <p class="mb-0">{{ article.author.biography|default:"Информация об авторе не заполнена." }}</p>
+            </div>
+        </div>
+        {% show_popular_articles 4 %}
+    </div>
+</div>
+{% endblock %}

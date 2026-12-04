@@ -5,8 +5,9 @@ from . import views
 app_name = 'capp'
 
 urlpatterns = [
-    path('', views.index, name='index'),                                  # Главная (лента статей)
-    path('articles/', views.article_list, name='article_list'),           # Список статей и фильтр ?tag=...
-    path('articles/<int:pk>/', views.article_detail, name='article_detail'), # Детали статьи + комментарии
-    path('comments/create/', views.comment_create, name='comment_create'),   # Добавление комментария (POST)
+    path('', views.index, name='index'),
+    path('articles/', views.ArticleListView.as_view(), name='article_list'),
+    path('articles/new/', views.ArticleCreateView.as_view(), name='article_create'),
+    path('articles/<int:pk>/', views.ArticleDetailView.as_view(), name='article_detail'),
+    path('comments/create/', views.comment_create, name='comment_create'),
 ]
