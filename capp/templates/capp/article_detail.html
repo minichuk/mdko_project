@@ -30,6 +30,15 @@
                     </a>
                 {% endfor %}
             </div>
+        <div class="d-flex gap-2 mb-3">
+    <a href="{% url 'capp:article_update' article.pk %}" class="btn btn-outline-primary btn-sm">
+        Редактировать
+    </a>
+    <a href="{% url 'capp:article_delete' article.pk %}" class="btn btn-outline-secondary btn-sm">
+        Удалить
+    </a>
+</div>
+
 
             <div class="fs-5 lh-base">
                 {{ article.content|linebreaks }}
